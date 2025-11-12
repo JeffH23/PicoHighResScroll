@@ -7,11 +7,12 @@
 #include "tusb_config.h"
 #include "tusb.h"
 #include "bsp/board_api.h"
+#include "usb_descriptors.h"
 
 #define PICO_ENTER_USB_BOOT_ON_EXIT 0
 #define DT 6 //encoder pin
 #define CLK 7 //encoder pin
-volatile int knobState[3] = {0,0,0};
+volatile int knobDelta = 0;
 void knob_init(){
   gpio_init(DT);
   gpio_set_dir(DT, GPIO_IN);
@@ -42,8 +43,8 @@ void handle_encoder(void){//A=DT B=CLK
     }
     else if(a_expect){
       a_expect = false;
-      knobState[2]++;
-      printf("%d\n",knobState[2]);
+      knobDelta++;
+      printf("%d\n",knobDelta);
     }
   }
 if(gpio_get_irq_event_mask(CLK) & GPIO_IRQ_EDGE_RISE){
@@ -55,20 +56,22 @@ if(gpio_get_irq_event_mask(CLK) & GPIO_IRQ_EDGE_RISE){
     }
     else if(b_expect){
       b_expect = false;
-      knobState[2]--;
-      printf("%d\n",knobState[2]);
+      knobDelta--;
+      printf("%d\n",knobDelta);
     }
   }
   gpio_acknowledge_irq(DT, gpio_get_irq_event_mask(DT));
   gpio_acknowledge_irq(CLK, gpio_get_irq_event_mask(CLK));
 }
 int main(){
-  tusb_rhport_init_t dev_init = {
-    .role = TUSB_ROLE_DEVICE,
-    .speed = TUSB_SPEED_AUTO
-  };
-  tusb_init(0, &dev_init);
-  board_init_after_tusb();
+  board_init();
+
+  // init device stack on configured roothub port
+  tud_init(BOARD_TUD_RHPORT);
+
+  if (board_init_after_tusb) {
+    board_init_after_tusb();
+  }
   stdio_init_all();
   led_init();
   knob_init();
@@ -82,6 +85,12 @@ int main(){
   int i = 10;
   while(1){
     tud_task();
+    if(tud_hid_ready() && knobDelta != 0){
+      uint8_t report[5] = {0,0,0,knobDelta,0};
+      tud_hid_report(REPORT_ID_MOUSE,report,5);
+      knobDelta = 0;
+    }
+    sleep_ms(100);
   }
 }
 
