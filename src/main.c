@@ -12,7 +12,22 @@
 #define PICO_ENTER_USB_BOOT_ON_EXIT 0
 #define DT 6 //encoder pin
 #define CLK 7 //encoder pin
+
 volatile int knobDelta = 0;
+static int8_t wheel_multiplier = 1;
+
+typedef struct TU_ATTR_PACKED {
+  uint8_t buttons;
+  int8_t x;
+  int8_t y;
+  int8_t wheel;
+  int8_t wheel_hi;
+} mouse_report_t;
+
+typedef struct TU_ATTR_PACKED {
+  int8_t wheel;
+} wheel_report_t;
+
 void knob_init(){
   gpio_init(DT);
   gpio_set_dir(DT, GPIO_IN);
@@ -86,11 +101,12 @@ int main(){
   while(1){
     tud_task();
     if(tud_hid_ready() && knobDelta != 0){
-      uint8_t report[5] = {0,0,0,knobDelta,0};
-      tud_hid_report(REPORT_ID_MOUSE,report,5);
+      wheel_report_t wheel_report = {0};
+      wheel_report.wheel = (int8_t)knobDelta;
+      tud_hid_report(REPORT_ID_MOUSE,&wheel_report,sizeof(wheel_report));
       knobDelta = 0;
     }
-    sleep_ms(100);
+//    sleep_ms(100);
   }
 }
 
@@ -119,7 +135,7 @@ uint16_t tud_hid_get_report_cb(uint8_t itf, uint8_t report_id, hid_report_type_t
 
 // Invoked when received SET_REPORT control request or
 // received data on OUT endpoint ( Report ID = 0, Type = 0 )
-void tud_hid_set_report_cb(uint8_t itf, uint8_t report_id, hid_report_type_t report_type, uint8_t const* buffer, uint16_t bufsize)
+/*void tud_hid_set_report_cb(uint8_t itf, uint8_t report_id, hid_report_type_t report_type, uint8_t const* buffer, uint16_t bufsize)
 {
   // This example doesn't use multiple report and report ID
   (void) itf;
@@ -128,4 +144,20 @@ void tud_hid_set_report_cb(uint8_t itf, uint8_t report_id, hid_report_type_t rep
 
   // echo back anything we received from host
   tud_hid_report(0, buffer, bufsize);
+}*/
+// Host sets multiplier (Windows does this automatically on good mice)
+// === CORRECT FOR TINYUSB 0.15+ (2024-2025) ===
+void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, 
+                           hid_report_type_t report_type, 
+                           uint8_t const* buffer, uint16_t bufsize)
+{
+    (void)instance;
+
+    if (report_id == 1 && report_type == HID_REPORT_TYPE_FEATURE && bufsize >= 1) {
+        uint8_t new_mult = buffer[0];
+        if (new_mult >= 1 && new_mult <= 14) {
+            wheel_multiplier = new_mult;
+            printf("HIGH-RES MULTIPLIER SET TO %d×\n", wheel_multiplier);
+        }
+    }
 }
