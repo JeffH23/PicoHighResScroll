@@ -102,42 +102,7 @@ uint8_t const desc_hid_report[] = {
 
     0xC0               // End Collection
 };
-/*uint8_t const desc_hid_report[] =
-{
-  0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, REPORT_ID_MOUSE,
-  0x09, 0x01, 0xA1, 0x00,
-    // Buttons, padding, X/Y (unchanged)
-    0x05, 0x09, 0x19, 0x01, 0x29, 0x05, 0x15, 0x00, 0x25, 0x01,
-    0x95, 0x05, 0x75, 0x01, 0x81, 0x02, 0x95, 0x01, 0x75, 0x03, 0x81, 0x03,
-    0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x15, 0x81, 0x25, 0x7F,
-    0x75, 0x08, 0x95, 0x02, 0x81, 0x06,
-    // Low-res wheel
-    0x09, 0x38, 0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06,
-    // Hi-res wheel
-    0x09, 0x38, 0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06,
-    // ADD: Resolution Multiplier (Feature, queried by kernel)
-    0x09, 0x48,                // Usage (Resolution Multiplier)
-    0x15, 0x01,                // Logical Minimum (1)
-    0x25, 0x10,                // Logical Maximum (16)  // Adjust if needed
-    0x75, 0x08,                // Report Size (8)
-    0x95, 0x01,                // Report Count (1)
-    0xB1, 0x02,                // Feature (Data,Var,Abs)  // Kernel reads this
-  0xC0, 0xC0                   // End Collections
-};*/
-//uint8_t const desc_hid_report[] =
-//{
-  //TUD_HID_REPORT_DESC_MOUSE   ( HID_REPORT_ID(REPORT_ID_MOUSE            )),
 
-  /* ---- begin manual hi-res wheel (still inside the same collection) ---- */
-  //0x05, 0x01,                    // USAGE_PAGE (Generic Desktop)
-  //0x09, 0x38,                    // USAGE (Wheel)               // same usage as low-res
-  //0x15, 0x81,                    // LOGICAL_MINIMUM (-127)
-  //0x25, 0x7F,                    // LOGICAL_MAXIMUM (127)
-  //0x75, 0x08,                    // REPORT_SIZE (8)             // 8-bit signed
-  //0x95, 0x01,                    // REPORT_COUNT (1)
-  //0x81, 0x06,                    // INPUT (Data,Var,Rel)        // **REL_WHEEL_HI_RES**
-  /* ---- end manual hi-res wheel ---- */
-//};
 // Invoked when received GET HID REPORT DESCRIPTOR
 // Application return pointer to descriptor
 // Descriptor contents must exist long enough for transfer to complete
